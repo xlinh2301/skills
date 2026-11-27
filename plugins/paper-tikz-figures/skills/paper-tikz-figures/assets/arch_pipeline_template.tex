@@ -1,0 +1,188 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+
+\definecolor{panelBorder}{RGB}{120,125,135}
+\definecolor{subBg}{RGB}{244,246,249}
+\definecolor{blueFill}{RGB}{217,232,251}
+\definecolor{blueDraw}{RGB}{68,114,176}
+\definecolor{greenFill}{RGB}{219,240,225}
+\definecolor{greenDraw}{RGB}{58,136,86}
+\definecolor{purpleFill}{RGB}{233,225,248}
+\definecolor{purpleDraw}{RGB}{118,84,168}
+\definecolor{redFill}{RGB}{250,218,218}
+\definecolor{redDraw}{RGB}{186,62,62}
+\definecolor{orangeFill}{RGB}{253,222,190}
+\definecolor{orangeDraw}{RGB}{192,116,44}
+\definecolor{yoloGreen}{RGB}{30,205,65}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\footnotesize,
+    >=Stealth,
+    flow/.style={-{Stealth[length=4.5pt,width=3.2pt]}, line width=0.68pt, draw=black!78},
+    dashflow/.style={-{Stealth[length=4.5pt,width=3.2pt]}, line width=0.6pt, draw=black!50, densely dashed},
+    panel/.style={rounded corners=5pt, draw=panelBorder, line width=0.65pt, densely dashed, fill=white},
+    boxnode/.style={rounded corners=3pt, draw=black!65, line width=0.6pt, fill=white, align=center, inner sep=4pt, minimum height=0.72cm},
+    bluenode/.style={rounded corners=3pt, draw=blueDraw, line width=0.7pt, fill=blueFill, align=center, inner sep=4pt, minimum height=0.72cm},
+    greennode/.style={rounded corners=3pt, draw=greenDraw, line width=0.7pt, fill=greenFill, align=center, inner sep=4pt, minimum height=0.72cm},
+    purplenode/.style={rounded corners=3pt, draw=purpleDraw, line width=0.7pt, fill=purpleFill, align=center, inner sep=4pt, minimum height=0.72cm},
+    rednode/.style={rounded corners=3pt, draw=redDraw, line width=0.7pt, fill=redFill, align=center, inner sep=4pt, minimum height=0.72cm},
+    db/.style={cylinder, shape border rotate=90, aspect=0.25, draw=orangeDraw, line width=0.7pt, fill=orangeFill, align=center, minimum width=1.70cm, minimum height=1.05cm, inner sep=2.5pt},
+    tile/.style={rectangle, draw=black!65, line width=0.5pt, minimum size=0.40cm, inner sep=0pt, font=\scriptsize\bfseries},
+    tileerr/.style={rectangle, draw=redDraw, line width=0.8pt, fill=redFill, text=redDraw!90!black, minimum size=0.40cm, inner sep=0pt, font=\scriptsize\bfseries},
+    lbl/.style={font=\scriptsize, text=black!85, align=center},
+    panellbl/.style={font=\small\bfseries, text=black!90, anchor=west}
+]
+
+% =========================================================================
+% PANEL (a): SYSTEM OVERVIEW (y = 5.45 to 9.85, x = 0 to 19.8)
+% =========================================================================
+\draw[panel] (0.0, 5.45) rectangle (19.8, 9.85);
+\node[panellbl] at (0.25, 9.57) {(a) System Overview: End-to-End Workflow};
+
+\node[boxnode, minimum width=2.05cm] (user) at (1.35, 7.75) {\textbf{User / Client}\\{\scriptsize Input $I$ + Meta $m$}};
+\node[boxnode, minimum width=2.10cm] (ui) at (4.30, 7.75) {\textbf{Frontend App}\\{\scriptsize Upload / Query UI}};
+\node[greennode, minimum width=2.15cm] (sdk) at (7.30, 7.75) {\textbf{Client SDK}\\{\scriptsize Versioned JSON API}};
+
+\coordinate (split) at (9.00, 7.75);
+\filldraw[black!78] (split) circle (1.4pt);
+
+\node[bluenode, minimum width=2.60cm] (coreai) at (11.45, 8.70) {\textbf{Core AI Service}\\{\scriptsize Detect + Ori. + Rec.}};
+\node[purplenode, minimum width=2.25cm] (reconcile) at (14.25, 7.35) {\textbf{Decision Engine}\\{\scriptsize Cross-Check Logic}};
+
+\node[db] (db) at (18.50, 8.60) {\textbf{Storage DB}\\{\scriptsize Auto-Pass}};
+\node[rednode, minimum width=2.15cm] (audit) at (18.50, 6.48) {\textbf{HITL Review}\\{\scriptsize Audit Queue}};
+
+\draw[flow] (user.east) -- (ui.west);
+\draw[flow] (ui.east) -- (sdk.west);
+\draw[line width=0.68pt, draw=black!78] (sdk.east) -- (split);
+
+\draw[flow] (split) |- (coreai.west);
+\node[lbl, anchor=south] at (9.58, 8.74) {Payload $I$};
+
+\draw[flow] (coreai.east) -| (reconcile.north);
+\node[lbl, anchor=south] at (13.60, 8.74) {$(\hat{a}, c, \text{flag})$};
+
+\draw[flow] (split) |- (12.75, 6.50) |- (reconcile.west);
+\node[lbl, fill=white, inner sep=1.5pt] at (10.85, 6.50) {Independent path $m$};
+
+\coordinate (rout) at (15.72, 7.35);
+\draw[line width=0.68pt, draw=black!78] (reconcile.east) -- (rout);
+\filldraw[black!78] (rout) circle (1.4pt);
+\draw[flow] (rout) |- (db.west);
+\node[lbl, anchor=south] at (16.58, 8.64) {Match $(100{-}k)\%$};
+\draw[flow] (rout) |- (audit.west);
+\node[lbl, anchor=north] at (16.52, 6.42) {Diff / $k\%$ audit};
+
+\draw[dashflow] (audit.south) -- (18.50, 5.75) -- (11.45, 5.75) -- (coreai.south);
+\node[lbl, fill=white, inner sep=1.5pt, text=black!60] at (14.95, 5.75) {Audit feedback loop (future work)};
+
+% =========================================================================
+% PANEL (b): CORE AI PIPELINE (x = 0 to 11.35, y = 0 to 5.15)
+% =========================================================================
+\draw[panel] (0.0, 0.0) rectangle (11.35, 5.15);
+\node[panellbl] at (0.25, 4.88) {(b) Core AI Vision \& OCR Pipeline};
+
+% Replace placeholder boxes with \includegraphics when real image crops are present:
+\node[boxnode, minimum width=1.42cm, minimum height=1.42cm, fill=subBg] (rawimg) at (1.15, 3.44) {\scriptsize Raw\\{\scriptsize Crop}};
+\node[lbl, above=2pt of rawimg] {Input image};
+\node[lbl, below=2pt of rawimg] {$(H, W, 3)$};
+
+\node[bluenode, minimum width=1.85cm] (det) at (3.45, 3.44) {\textbf{Stage 1: Det.}\\{\scriptsize Detector Model}};
+
+\node[boxnode, minimum width=1.42cm, minimum height=1.42cm, fill=subBg] (detimg) at (5.85, 3.44) {\scriptsize Det.\\{\scriptsize Overlay}};
+\begin{scope}[shift={(detimg.south west)}, x={(1.42cm,0)}, y={(0,1.42cm)}]
+    \draw[yoloGreen, line width=1.15pt] (0.18, 0.52) rectangle (0.82, 0.72);
+\end{scope}
+\node[lbl, above=2pt of detimg] {Detected ROI};
+\node[lbl, below=2pt of detimg] {Predicted BBox};
+
+\node[boxnode, minimum width=2.10cm, minimum height=0.60cm, draw=yoloGreen, line width=0.9pt, fill=subBg] (cropinv) at (9.10, 3.44) {\scriptsize Cropped Patch};
+\node[lbl, above=3pt of cropinv] {Cropped ROI};
+\node[lbl, below=3pt of cropinv] {$(H_r, W_r, 3)$};
+
+\draw[flow] (rawimg.east) -- (det.west);
+\draw[flow] (det.east) -- (detimg.west);
+\draw[flow] (detimg.east) -- (cropinv.west) node[midway, above, lbl] {crop};
+
+\draw[flow] (cropinv.south) -- (9.10, 2.22) -- (1.40, 2.22) -- (1.40, 1.72);
+
+\node[bluenode, minimum width=2.15cm] (ori) at (1.40, 1.25) {\textbf{Stage 2: Ori.}\\{\scriptsize Rectification}};
+\node[boxnode, minimum width=2.05cm, minimum height=0.58cm, draw=blueDraw, line width=0.8pt, fill=subBg] (croprect) at (4.35, 1.25) {\scriptsize Upright Patch};
+\node[lbl, above=2pt of croprect] {Rectified strip};
+\node[lbl, below=2pt of croprect] {$(H', W', 3)$};
+
+\begin{scope}[shift={(6.00, 0.90)}]
+    \foreach \z in {0.16, 0.08, 0.0} {
+        \filldraw[fill=blueFill!75!white, draw=blueDraw!85, line width=0.45pt]
+            (\z*0.7, \z*0.55) rectangle ++(0.62, 0.68);
+    }
+    \draw[step=0.155cm, draw=blueDraw!40, line width=0.35pt] (0,0) grid (0.62,0.68);
+    \node[lbl] at (0.36, -0.26) {\scriptsize Features};
+\end{scope}
+\coordinate (featIn) at (5.97, 1.25);
+\coordinate (featOut) at (6.78, 1.25);
+
+\node[bluenode, minimum width=2.45cm] (rec) at (8.95, 1.25) {\textbf{Stage 3: Rec.}\\{\scriptsize Backbone / Head}\\{\scriptsize Out: $\hat{a}, c_{1..N}$}};
+
+\draw[flow] (ori.east) -- (croprect.west) node[midway, above, lbl] {\scriptsize rot.};
+\draw[flow] (croprect.east) -- (featIn);
+\draw[flow] (featOut) -- (rec.west);
+
+% =========================================================================
+% PANEL (c): VERIFICATION / MATCHING SUB-CARD (x=11.6 to 19.8, y=0 to 5.15)
+% =========================================================================
+\draw[panel] (11.60, 0.0) rectangle (19.80, 5.15);
+\node[panellbl] at (11.85, 4.88) {(c) SDK Contract \& Verification Module};
+
+\node[boxnode, minimum width=2.80cm] (jsonin) at (13.38, 3.92) {\textbf{JSON Output}\\{\scriptsize $\hat{a}, c_{1..N}, \text{legible}$}};
+\node[greennode, minimum width=2.80cm] (manin) at (17.85, 3.92) {\textbf{Reference $m$}\\{\scriptsize Normalize / Pad}};
+
+\draw[rounded corners=4pt, draw=black!40, line width=0.55pt, fill=subBg]
+    (11.85, 1.32) rectangle (19.55, 3.16);
+\node[lbl, anchor=west] at (12.00, 2.94) {\textbf{Element-wise Align \& Diff Mask}};
+
+\draw[flow] (jsonin.south) -- (13.38, 3.16);
+\draw[flow] (manin.south) -- (17.85, 3.16);
+
+\node[lbl, anchor=east] at (13.15, 2.48) {$m'\;:$};
+\node[lbl, anchor=east] at (13.15, 1.90) {$\hat{a}'\;:$};
+
+\foreach \d [count=\idx] in {0,1,4,9,5} {
+    \pgfmathsetmacro{\xpos}{13.48 + (\idx-1)*0.45}
+    \ifnum\idx=4
+        \node[tileerr] (mt\idx) at (\xpos, 2.48) {\d};
+    \else
+        \node[tile, fill=greenFill] (mt\idx) at (\xpos, 2.48) {\d};
+    \fi
+}
+\foreach \d [count=\idx] in {0,1,4,4,5} {
+    \pgfmathsetmacro{\xpos}{13.48 + (\idx-1)*0.45}
+    \ifnum\idx=4
+        \node[tileerr] (at\idx) at (\xpos, 1.90) {\d};
+    \else
+        \node[tile, fill=blueFill] (at\idx) at (\xpos, 1.90) {\d};
+    \fi
+}
+\draw[redDraw, line width=0.75pt, densely dotted] (mt4.south) -- (at4.north);
+\node[lbl, text=redDraw!90!black, anchor=west] at (15.82, 2.38) {$\text{mask}=\texttt{00010}$};
+\node[lbl, anchor=west] at (15.82, 1.90) {Score / Priority};
+
+\node[purplenode, minimum width=2.45cm] (gate) at (13.48, 0.62) {\textbf{Decision Gate}\\{\scriptsize $\Sigma\,\text{mask}{=}0 \;\wedge\; c_{\min}{\ge}\tau$}};
+\node[greennode, minimum width=2.05cm, minimum height=0.44cm, inner sep=2.5pt] (pass) at (18.25, 0.90) {\scriptsize\textbf{AUTO\_PASS}};
+\node[rednode, minimum width=2.05cm, minimum height=0.44cm, inner sep=2.5pt] (flag) at (18.25, 0.34) {\scriptsize\textbf{FLAG\_REVIEW}};
+
+\draw[flow] (13.48, 1.32) -- (gate.north);
+\coordinate (gout) at (15.45, 0.62);
+\draw[line width=0.68pt, draw=black!78] (gate.east) -- (gout);
+\filldraw[black!78] (gout) circle (1.3pt);
+\draw[flow] (gout) |- (pass.west);
+\node[lbl, anchor=south] at (16.35, 0.90) {\scriptsize Yes};
+\draw[flow] (gout) |- (flag.west);
+\node[lbl, anchor=north] at (16.35, 0.34) {\scriptsize No};
+
+\end{tikzpicture}
+\end{document}
