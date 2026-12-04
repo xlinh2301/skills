@@ -1,51 +1,55 @@
 ---
 name: paper-tikz-figures
-description: "Trigger: overview figure, architecture diagram, TikZ figure, pipeline diagram, vẽ hình paper. Build CVPR/WACV-style LaTeX TikZ schematics and Matplotlib plots."
+description: "Trigger: overview figure, architecture diagram, TikZ figure, pipeline diagram, publication plot, vẽ hình paper. Build IEEE/CVF-style LaTeX TikZ schematics and Matplotlib quantitative/diagnostic charts."
 license: MIT
 metadata:
   author: linhnx_gmoe
-  version: "1.0"
+  version: "1.1"
 ---
 
 ## Activation Contract
 
-Use this skill when generating publication-quality figures for technical reports or conference papers (CVPR/WACV/ICCV/ACL/System papers):
-- **System overviews, ML vision pipelines, SDK/API flows, digit/patch masks** -> LaTeX `standalone` + `TikZ` vector PDF.
-- **Quantitative benchmarks, ablations, error breakdowns** -> Python Matplotlib (`figures4papers` style).
+Use this skill when generating publication-quality figures for technical reports or journal/conference papers (IEEE T-ITS/T-PAMI, CVPR/WACV/ICCV/ACL):
+- **System overviews, multi-task architectures, geometric target/operator schematics** -> LaTeX `standalone` + `TikZ` vector PDF.
+- **Quantitative benchmarks, Pareto curves, error-distance diagnostics, qualitative/failure grids** -> Python Matplotlib (`300 DPI` PDF + PNG) using `Times` serif styling matching `mathptmx`.
 
 ## Hard Rules
 
-- **Never** draw architecture/pipeline diagrams using crude Matplotlib boxes or ASCII-like blocks; always use LaTeX `TikZ` with `mathptmx` (Times serif matching IEEE/CVF two-column papers).
-- Use the CVF pastel palette, dashed rounded panels, and orthogonal routing defined in `./references/palette-and-styles.md`.
-- Always use `inner sep=0pt` on real image thumbnails and place vector bounding-box overlays using bottom-left normalized `scope` coordinates.
-- Always compile to vector PDF + 300 DPI PNG (`./scripts/compile_tikz_fig.sh`), visually inspect the rendered PNG before concluding, and verify zero Overfull boxes after embedding in the paper.
+- **Never** draw architecture or geometric formulation diagrams with crude Matplotlib boxes or ASCII blocks; always use LaTeX `TikZ` with `mathptmx`.
+- Use the muted pastel palette, dashed rounded panels, junction dots, and orthogonal `|-`/`-|` routing in `./references/palette-and-styles.md`.
+- Always set `inner sep=0pt` on real image thumbnails and place vector overlays in normalized `[0,1]^2` `scope` coordinates anchored at `south west`.
+- **Metric-Sync Rule**: keep every headline metric, parameter/FLOP count, split name, and seed badge inside TikZ diagrams bit-exact with the manuscript's canonical final tables.
+- Always compile standalone `.tex` to vector `.pdf` + preview `.png` (`./scripts/compile_tikz_fig.sh`), visually inspect the PNG for overlaps/overfull boxes, and verify the rendered page inside the target paper PDF.
 
 ## Decision Gates
 
-| Figure Type | Tool & Entry Point | Reference |
+| Figure Type | Entry Point | Reference |
 |---|---|---|
-| Architecture / Multi-stage Pipeline | LaTeX `TikZ` from `./assets/arch_pipeline_template.tex` | `./references/palette-and-styles.md` |
-| Layout sizing (`\figure*` vs `\figure`) | Multi-panel grids & clearance rules | `./references/layout-patterns.md` |
-| Quantitative Bar / Line / Ablation Plot | Matplotlib horizontal/grouped bars, mean ± SD | `./references/layout-patterns.md` |
+| Full-Width `1 + 2` System / Multi-Task Architecture | `./assets/arch_pipeline_template.tex` | `./references/layout-patterns.md` |
+| Side-by-Side `2-Panel` Geometric Method Schematic | `./assets/geom_method_template.tex` | `./references/palette-and-styles.md` |
+| Empirical Charts (Bars, Pareto, Error Stack, Sweeps) | `./assets/mpl_q1_presets.py` | `./references/layout-patterns.md` |
+| Qualitative & TP/FP/FN Failure Grids | Color-coded full-res overlays (Sec. 3) | `./references/layout-patterns.md` |
 
 ## Execution Steps
 
-1. **Plan panels & canvas**: Choose 2-panel side-by-side or 3-panel `1 + 2` top-bottom grid (`19.8 x 9.8 cm` for full-width `\figure*`; `~9.5 x 5.5 cm` for single-column `\figure`).
-2. **Prepare real visual crops (if vision pipeline)**: Export small high-DPI JPG/PNG thumbnails (`<= 500 px`), compute exact normalized bounding-box coords `(x0, y0, x1, y1)` from bottom-left, and verify crops visually.
-3. **Author TikZ source**: Copy `./assets/arch_pipeline_template.tex`, customize pastel nodes, 3D tensor cuboids, colored patch/digit tiles, DB cylinders, and orthogonal `|-`/`-|` connectors.
-4. **Compile vector PDF + preview PNG**: Run `./scripts/compile_tikz_fig.sh <input.tex> <output_stem> [300]`.
-5. **Visual QA loop**: Open `<output_stem>.png` directly; check clearances below panel titles (`>= 0.85 cm`), around DB cylinder rims, and along inter-row arrow highways (`./references/layout-patterns.md`). Iterate coordinates until zero overlaps remain.
-6. **Embed in manuscript**: Include `<output_stem>.pdf` cleanly (`\includegraphics[width=0.98\linewidth]{...}`), recompile the paper PDF, and visually verify the rendered manuscript page.
+1. **Plan grid & budget**: Select `1 + 2` (`19.8 x 10.1 cm`) for `\figure*` overviews, `2-panel` (`10.15 x 5.25 cm`) for method geometry, or Matplotlib multi-panel figures (`figsize=(11.4, 4.1-4.7)` for `\figure*`, `(13.0, 2.75-4.9)` for `4`-column visual strips).
+2. **Prepare real inputs & verified stats**: Export crisp RGB thumbnails (`<= 500 px` for TikZ, full-res crops for Matplotlib overlays) and pull chart numbers directly from locked evaluation JSONs or canonical paper tables.
+3. **Author vector/plot source**: Start from `./assets/arch_pipeline_template.tex`, `./assets/geom_method_template.tex`, or `./assets/mpl_q1_presets.py`.
+4. **Compile & gate**: Run `./scripts/compile_tikz_fig.sh <input.tex> <output_stem> [300]` for TikZ (verify zero `Overfull`/`!` errors), or save both `.pdf` and `300 DPI .png` in Matplotlib.
+5. **Visual QA loop**: Inspect the rendered `.png` against all routing clearance rules (`>= 0.85 cm` header drop, ceiling skip bridges, legible bar/point labels) and iterate until zero collisions remain.
+6. **Embed & page-check**: Insert `<output_stem>.pdf` (`\includegraphics[width=0.98\linewidth]{...}`), run 2-pass `pdflatex` on the paper, and inspect the compiled page image.
 
 ## Output Contract
 
-Return clickable paths to:
-- `.tex` source, vector `.pdf`, and 300 DPI `.png` preview.
-- Confirmed checks: `pdflatex` clean compile, visual PNG inspection pass, and target paper page verification.
+Return clickable links (`file:///...`) to:
+- Source (`.tex` or `.py`), vector `.pdf`, and preview `.png`.
+- Verified checks: clean LaTeX compile (no Overfull boxes/errors), PNG visual inspection pass, and target paper page verification.
 
 ## References
 
-- `./references/palette-and-styles.md` — Verified CVF/WACV TikZ colors, node styles, 3D feature slabs, tile strips, and bbox overlay macro.
-- `./references/layout-patterns.md` — Canvas geometry, routing clearance checklist, and quantitative `figures4papers` chart guidelines.
-- `./assets/arch_pipeline_template.tex` — Ready-to-compile 3-panel (`1 + 2`) TikZ starter template.
-- `./scripts/compile_tikz_fig.sh` — Compiler script producing vector `.pdf` and 300 DPI `.png`.
+- `./references/palette-and-styles.md` — CVF/IEEE TikZ colors, node styles, 3D tensor cuboids, vector geometry grids, skip bridges, and bbox macros.
+- `./references/layout-patterns.md` — Canvas sizing, clearance checklist, and the 5 Matplotlib chart archetypes (`figures4papers` style).
+- `./assets/arch_pipeline_template.tex` — Ready-to-compile 3-panel (`1 + 2`) system overview starter.
+- `./assets/geom_method_template.tex` — Ready-to-compile 2-panel geometric target & decoding starter.
+- `./assets/mpl_q1_presets.py` — Serif `rcParams`, `style_ax`, dual-metric bar, Pareto scatter, error-profile, and TP/FP/FN overlay helpers.
+- `./scripts/compile_tikz_fig.sh` — Compiler script producing vector `.pdf` + `300 DPI .png` while surfacing LaTeX warnings.

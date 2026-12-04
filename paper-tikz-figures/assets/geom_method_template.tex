@@ -1,0 +1,96 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+
+\definecolor{panelBorder}{RGB}{120,125,135}
+\definecolor{subBg}{RGB}{244,246,249}
+\definecolor{blueFill}{RGB}{217,232,251}
+\definecolor{blueDraw}{RGB}{68,114,176}
+\definecolor{greenFill}{RGB}{219,240,225}
+\definecolor{greenDraw}{RGB}{58,136,86}
+\definecolor{purpleFill}{RGB}{233,225,248}
+\definecolor{purpleDraw}{RGB}{118,84,168}
+\definecolor{redFill}{RGB}{250,218,218}
+\definecolor{redDraw}{RGB}{186,62,62}
+\definecolor{orangeFill}{RGB}{253,222,190}
+\definecolor{orangeDraw}{RGB}{192,116,44}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\footnotesize,
+    >=Stealth,
+    flow/.style={-{Stealth[length=4.2pt,width=3.0pt]}, line width=0.68pt, draw=black!80},
+    panel/.style={rounded corners=5pt, draw=panelBorder, line width=0.65pt, densely dashed, fill=white},
+    lbl/.style={font=\scriptsize, text=black!85, align=center},
+    panellbl/.style={font=\small\bfseries, text=black!90, anchor=west}
+]
+
+% =========================================================================
+% LEFT PANEL (a): CONTINUOUS SUB-PIXEL TARGET REPRESENTATION (x=0..4.85)
+% =========================================================================
+\draw[panel] (0.0, 0.0) rectangle (4.85, 5.25);
+\node[panellbl] at (0.20, 4.94) {(a) Sub-Pixel Targets ($s{=}2$)};
+
+\begin{scope}[shift={(0.55, 0.96)}, scale=0.88]
+    \fill[greenFill!55] (1,1) rectangle (2,2);
+    \fill[greenFill!95] (1,2) rectangle (2,3);
+    \fill[greenFill!95] (2,2) rectangle (3,3);
+    \fill[greenFill!55] (2,3) rectangle (3,4);
+    \fill[subBg] (0,0) rectangle (1,1);
+    \draw[step=1.0, draw=black!45, line width=0.5pt] (0,0) grid (4,4);
+
+    % Smooth underlying geometric manifold (parametric curve)
+    \draw[blueDraw, line width=1.6pt] (0.45, 0.25) .. controls (1.35, 1.50) and (2.15, 2.75) .. (3.35, 3.85);
+
+    \coordinate (Cij) at (1.50, 2.50);
+    \coordinate (Pnear) at (1.82, 2.28);
+    \filldraw[black!85] (Cij) circle (2.0pt);
+    \filldraw[redDraw] (Pnear) circle (2.0pt);
+
+    \draw[redDraw, line width=1.1pt, -{Stealth[length=4pt,width=2.8pt]}] (Cij) -- (Pnear);
+    \node[lbl, text=redDraw!90!black, anchor=east] at (1.42, 2.68) {$\mathbf{c}_{i,j}$};
+    \node[lbl, text=redDraw!90!black, anchor=west] at (1.94, 2.18) {$\mathbf{p}_{\text{near}}$};
+    \node[lbl, text=redDraw!90!black, fill=white, inner sep=1pt] at (1.58, 1.76) {$\mathbf{O}{=}(\Delta x,\Delta y)$};
+
+    \draw[purpleDraw, line width=1.1pt, -{Stealth[length=4pt,width=2.8pt]}] (2.52, 3.04) -- (3.08, 3.55);
+    \node[lbl, text=purpleDraw!90!black, anchor=west] at (2.82, 3.12) {$\mathbf{t}(\theta)$};
+    \node[lbl, text=purpleDraw!90!black, anchor=west] at (0.06, 3.72) {$(\cos 2\theta, \sin 2\theta)$};
+\end{scope}
+\node[lbl] at (2.42, 0.42) {$H{=}1$ if $d{\le}0.5$, else $\exp({-}d^2/2\sigma^2)$};
+
+% =========================================================================
+% RIGHT PANEL (b): GEOMETRIC DECODING & MULTI-SCALE RENDER (x=5.05..10.15)
+% =========================================================================
+\draw[panel] (5.05, 0.0) rectangle (10.45, 5.25);
+\node[panellbl] at (5.25, 4.94) {(b) Normal-NMS \& Width Render};
+
+\begin{scope}[shift={(5.70, 2.68)}, scale=0.82]
+    \draw[step=0.8, draw=black!35, line width=0.45pt] (0,0) grid (4.2, 2.0);
+    \draw[blueDraw!55, line width=1.2pt, dashed] (0.5, 0.3) -- (3.7, 1.7);
+    \coordinate (Pk) at (2.10, 1.00);
+    \coordinate (Np) at (1.70, 1.85);
+    \coordinate (Nm) at (2.50, 0.15);
+
+    \filldraw[greenDraw] (Pk) circle (2.2pt);
+    \filldraw[orangeDraw] (Np) circle (1.8pt);
+    \filldraw[orangeDraw] (Nm) circle (1.8pt);
+    \draw[orangeDraw, line width=0.9pt, <->] (Nm) -- (Np);
+
+    \node[lbl, anchor=west] at (2.22, 1.06) {$\hat{\mathbf{c}}{=}(c{+}\hat{\mathbf{O}})s$};
+    \node[lbl, text=orangeDraw!90!black, anchor=east] at (1.60, 1.76) {$\mathbf{c}{+}\mathbf{n}$};
+    \node[lbl, text=orangeDraw!90!black, anchor=west] at (2.60, 0.25) {$\mathbf{c}{-}\mathbf{n}$};
+\end{scope}
+
+\draw[rounded corners=3pt, draw=greenDraw, line width=0.65pt, fill=greenFill!65]
+    (5.30, 1.25) rectangle (9.90, 2.15);
+\node[lbl, anchor=west] at (5.42, 1.88) {\textbf{Fine Mask ($w_1$):} $H(\mathbf{c}){\ge}H(\mathbf{c}{\pm}\mathbf{n})$};
+\draw[greenDraw, line width=1.6pt] (5.50, 1.48) -- (9.65, 1.48);
+
+\draw[rounded corners=3pt, draw=purpleDraw, line width=0.65pt, fill=purpleFill!65]
+    (5.30, 0.22) rectangle (9.90, 1.10);
+\node[lbl, anchor=west] at (5.42, 0.85) {\textbf{Coarse Eval ($w_2$):} single checkpoint};
+\draw[purpleDraw, line width=4.8pt, opacity=0.75] (5.50, 0.46) -- (9.65, 0.46);
+
+\end{tikzpicture}
+\end{document}
